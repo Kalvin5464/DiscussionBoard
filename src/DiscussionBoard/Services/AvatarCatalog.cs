@@ -1,34 +1,29 @@
-﻿namespace DiscussionBoard.Services;
+namespace DiscussionBoard.Services;
 
+/// <summary>
+/// Application-owned avatar choices. Only IDs from this catalog may be persisted.
+/// </summary>
 public static class AvatarCatalog
 {
-    public record AvatarOption(
-        string Id,
-        string Name,
-        string ImagePath);
+    public const string DefaultId = "default";
 
-    public static readonly IReadOnlyList<AvatarOption> Options =
-    [
-        new("default", "Default", "/images/avatars/default.svg"),
+    public sealed record AvatarOption(string Id, string DisplayName);
 
-    ];
+    private static readonly IReadOnlyList<AvatarOption> OptionsInternal =
+        Array.AsReadOnly(new[]
+        {
+            new AvatarOption("default", "Default"),
+            new AvatarOption("astronaut", "Astronaut"),
+            new AvatarOption("robot", "Robot"),
+            new AvatarOption("fox", "Fox"),
+            new AvatarOption("owl", "Owl")
+        });
 
-    public static bool IsValid(string? avatarId)
-    {
-        return Options.Any(x =>
-            x.Id.Equals(
-                avatarId,
-                StringComparison.OrdinalIgnoreCase));
-    }
+    public static IReadOnlyList<AvatarOption> Options => OptionsInternal;
 
-    public static string ImagePath(string? avatarId)
-    {
-        AvatarOption? option = Options.FirstOrDefault(x =>
-            x.Id.Equals(
-                avatarId,
-                StringComparison.OrdinalIgnoreCase));
+    public static bool IsValid(string? id) =>
+        id is not null && OptionsInternal.Any(option => option.Id == id);
 
-        return option?.ImagePath ??
-               "/images/avatars/default.svg";
-    }
+    public static string ImagePath(string? id) =>
+        $"/images/avatars/{(IsValid(id) ? id : DefaultId)}.svg";
 }
