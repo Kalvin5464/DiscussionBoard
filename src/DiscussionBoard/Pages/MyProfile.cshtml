@@ -1,0 +1,56 @@
+﻿@page
+@using DiscussionBoard.Services
+@model DiscussionBoard.Pages.MyProfileModel
+
+<h1>My Profile</h1>
+
+@if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+{
+    <div class="alert alert-success">
+        @Model.StatusMessage
+    </div>
+}
+
+<form method="post">
+
+    <div class="mb-3">
+        <label asp-for="Input.DisplayName"></label>
+        <input asp-for="Input.DisplayName" class="form-control" />
+        <span asp-validation-for="Input.DisplayName"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Input.AvatarId"></label>
+
+        @foreach (var avatar in AvatarCatalog.Options)
+        {
+            <div class="form-check">
+
+                <input
+                    asp-for="Input.AvatarId"
+                    type="radio"
+                    value="@avatar.Id"
+                    class="form-check-input" />
+
+                <label class="form-check-label">
+                    <img src="@avatar.ImagePath"
+                         alt="@avatar.Name"
+                         style="width:25px;height:25px;" />
+
+                    @avatar.Name
+                </label>
+
+            </div>
+        }
+
+        <span asp-validation-for="Input.AvatarId"
+              class="text-danger"></span>
+    </div>
+
+    <button type="submit"
+            class="btn btn-primary">
+        Save Profile
+    </button>
+
+</form>

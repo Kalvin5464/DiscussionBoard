@@ -41,11 +41,18 @@ namespace DiscussionBoard
 
             builder.Services.AddScoped<ForumService>();
 
+            builder.Services.AddScoped<IUserProfileService, UserProfileService>();
+
             builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
                     options.SignIn.RequireConfirmedAccount = !builder.Environment.IsDevelopment())
                 .AddEntityFrameworkStores<ApplicationDbContext>();
 
-            builder.Services.AddRazorPages();
+            builder.Services.AddRazorPages(options =>
+            {
+                options.Conventions.AuthorizeFolder("/Forums");
+                options.Conventions.AuthorizeFolder("/Discussions");
+                options.Conventions.AuthorizePage("/MyProfile");
+            });
 
             builder.Services.AddSingleton<ILogReader, JsonLogReader>();
 
