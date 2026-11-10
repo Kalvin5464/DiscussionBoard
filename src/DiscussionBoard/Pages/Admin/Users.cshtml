@@ -1,0 +1,40 @@
+﻿@page
+@model DiscussionBoard.Pages.Admin.UsersModel
+
+<h1>Manage Users</h1>
+
+@if (Model.StatusMessage is not null)
+{
+    <div class="alert @(Model.StatusIsError ? "alert-danger" : "alert-success")" role="alert">
+        @Model.StatusMessage
+    </div>
+}
+
+<form method="post" asp-page-handler="SelectUser">
+    <div class="mb-3">
+        <label asp-for="SelectedUserId" class="form-label">Select User</label>
+        <select asp-for="SelectedUserId" class="form-select" asp-items="Model.UserOptions">
+            <option value="">-- Select User --</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Select</button>
+</form>
+
+@if (Model.SelectedUser is not null)
+{
+    <hr class="my-4" />
+    <h2 class="h5">@Model.SelectedUser.DisplayName</h2>
+    <p>@Model.SelectedUser.Email</p>
+
+    <form method="post" asp-page-handler="UpdateRole">
+        <input type="hidden" asp-for="SelectedUserId" />
+        @if (Model.SelectedUserIsAdmin)
+        {
+            <button type="submit" name="action" value="remove" class="btn btn-danger">Remove from Admin role</button>
+        }
+        else
+        {
+            <button type="submit" name="action" value="add" class="btn btn-primary">Add to Admin role</button>
+        }
+    </form>
+}

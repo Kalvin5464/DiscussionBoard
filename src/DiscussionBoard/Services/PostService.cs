@@ -42,4 +42,22 @@ public class PostService
             throw;
         }
     }
+    public async Task<Post?> GetAsync(int id)
+    {
+        return await _context.Posts
+            .FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted);
+    }
+
+    public async Task UpdateAsync(Post post)
+    {
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex)
+        {
+            _logger.LogError(ex, "Failed to update post {PostId}", post.Id);
+            throw;
+        }
+    }
 }

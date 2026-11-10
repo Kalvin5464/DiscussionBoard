@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
+using DiscussionBoard.Authorization;
 using DiscussionBoard.Models;
 using DiscussionBoard.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -11,11 +12,16 @@ public class DetailsModel : PageModel
 {
     private readonly DiscussionThreadService _threadService;
     private readonly PostService _postService;
+    private readonly IApplicationAuthorizationService _authorizationService;
 
-    public DetailsModel(DiscussionThreadService threadService, PostService postService)
+    public DetailsModel(
+        DiscussionThreadService threadService,
+        PostService postService,
+        IApplicationAuthorizationService authorizationService)
     {
         _threadService = threadService;
         _postService = postService;
+        _authorizationService = authorizationService;
     }
 
     [BindProperty]
@@ -23,6 +29,7 @@ public class DetailsModel : PageModel
 
     public DiscussionThread? Thread { get; set; }
     public List<PostTreeBuilder.Node> PostTree { get; set; } = new();
+    public bool CanEditThread { get; set; }
 
     public async Task<IActionResult> OnGetAsync(int threadId)
     {
@@ -31,6 +38,8 @@ public class DetailsModel : PageModel
         {
             return NotFound();
         }
+
+        CanEditThread = await _authorizationService.CanEditAsync(User, Thread);
 
         List<Post> posts = await _postService.GetForThreadAsync(threadId);
         PostTree = PostTreeBuilder.Build(posts);

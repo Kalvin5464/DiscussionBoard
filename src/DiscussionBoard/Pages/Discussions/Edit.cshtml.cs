@@ -1,5 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-using System.Security.Claims;
+﻿using DiscussionBoard.Authorization;
 using DiscussionBoard.Models;
 using DiscussionBoard.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -12,14 +11,16 @@ namespace DiscussionBoard.Pages.Discussions;
 public class EditModel : PageModel
 {
     private readonly DiscussionThreadService _threadService;
+    private readonly IApplicationAuthorizationService _authorizationService;
 
-    public EditModel(DiscussionThreadService threadService)
+    public EditModel(DiscussionThreadService threadService, IApplicationAuthorizationService authorizationService)
     {
         _threadService = threadService;
+        _authorizationService = authorizationService;
     }
 
     [BindProperty]
-    public InputModel Input { get; set; } = new();
+    public DiscussionEditViewModel Input { get; set; } = new();
 
     public int ThreadId { get; set; }
 
@@ -31,7 +32,7 @@ public class EditModel : PageModel
             return NotFound();
         }
 
-        if (thread.ApplicationUserId != User.FindFirstValue(ClaimTypes.NameIdentifier))
+        if (!await _authorizationService.CanEditAsync(User, thread))
         {
             return Forbid();
         }
@@ -46,20 +47,20 @@ public class EditModel : PageModel
     {
         ThreadId = id;
 
-        if (!ModelState.IsValid)
-        {
-            return Page();
-        }
-
         DiscussionThread? thread = await _threadService.GetAsync(id);
         if (thread is null)
         {
             return NotFound();
         }
 
-        if (thread.ApplicationUserId != User.FindFirstValue(ClaimTypes.NameIdentifier))
+        if (!await _authorizationService.CanEditAsync(User, thread))
         {
             return Forbid();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return Page();
         }
 
         thread.Title = Input.Title;
@@ -68,16 +69,5 @@ public class EditModel : PageModel
         await _threadService.UpdateAsync(thread);
 
         return RedirectToPage("/Discussions/Details", new { threadId = thread.Id });
-    }
-
-    public class InputModel
-    {
-        [Required]
-        [MaxLength(200)]
-        public string Title { get; set; } = string.Empty;
-
-        [Required]
-        [MaxLength(10000)]
-        public string Content { get; set; } = string.Empty;
     }
 }
