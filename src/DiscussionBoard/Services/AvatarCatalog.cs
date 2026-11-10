@@ -1,8 +1,5 @@
 namespace DiscussionBoard.Services;
 
-/// <summary>
-/// Application-owned avatar choices. Only IDs from this catalog may be persisted.
-/// </summary>
 public static class AvatarCatalog
 {
     public const string DefaultId = "default";

@@ -27,18 +27,19 @@
         {
             <div class="form-check">
 
-                <input
-                    asp-for="Input.AvatarId"
-                    type="radio"
-                    value="@avatar.Id"
-                    class="form-check-input" />
+                <input asp-for="Input.AvatarId"
+                       type="radio"
+                       value="@avatar.Id"
+                       class="form-check-input" />
 
                 <label class="form-check-label">
-                    <img src="@avatar.ImagePath"
-                         alt="@avatar.Name"
+
+                    <img src="@AvatarCatalog.ImagePath(avatar.Id)"
+                         alt="@avatar.DisplayName"
                          style="width:25px;height:25px;" />
 
-                    @avatar.Name
+                    @avatar.DisplayName
+
                 </label>
 
             </div>

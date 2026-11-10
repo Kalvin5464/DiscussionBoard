@@ -1,0 +1,90 @@
+﻿@page
+@model DiscussionBoard.Areas.Identity.Pages.Account.RegisterModel
+@using DiscussionBoard.Services
+
+@{
+    ViewData["Title"] = "Register";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<form id="registerForm"
+      asp-route-returnUrl="@Model.ReturnUrl"
+      method="post">
+
+    <div asp-validation-summary="ModelOnly"
+         class="text-danger"></div>
+
+    <div class="form-floating mb-3">
+        <input asp-for="Input.Email" class="form-control" />
+        <label asp-for="Input.Email"></label>
+        <span asp-validation-for="Input.Email"
+              class="text-danger"></span>
+    </div>
+
+    <div class="form-floating mb-3">
+        <input asp-for="Input.DisplayName"
+               class="form-control" />
+        <label asp-for="Input.DisplayName"></label>
+        <span asp-validation-for="Input.DisplayName"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Input.AvatarId"
+               class="form-label">Avatar</label>
+
+        @foreach (var avatar in AvatarCatalog.Options)
+        {
+            <div class="form-check">
+
+                <input asp-for="Input.AvatarId"
+                       type="radio"
+                       value="@avatar.Id"
+                       class="form-check-input" />
+
+                <label class="form-check-label">
+
+                    <img src="@AvatarCatalog.ImagePath(avatar.Id)"
+                         alt="@avatar.DisplayName"
+                         class="rounded-circle img-fluid"
+                         style="width:25px;height:25px;object-fit:cover;" />
+
+                    @avatar.DisplayName
+
+                </label>
+
+            </div>
+        }
+
+        <span asp-validation-for="Input.AvatarId"
+              class="text-danger"></span>
+    </div>
+
+    <div class="form-floating mb-3">
+        <input asp-for="Input.Password"
+               class="form-control" />
+        <label asp-for="Input.Password"></label>
+        <span asp-validation-for="Input.Password"
+              class="text-danger"></span>
+    </div>
+
+    <div class="form-floating mb-3">
+        <input asp-for="Input.ConfirmPassword"
+               class="form-control" />
+        <label asp-for="Input.ConfirmPassword"></label>
+        <span asp-validation-for="Input.ConfirmPassword"
+              class="text-danger"></span>
+    </div>
+
+    <button id="registerSubmit"
+            type="submit"
+            class="w-100 btn btn-lg btn-primary">
+        Register
+    </button>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

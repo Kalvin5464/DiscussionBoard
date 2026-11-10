@@ -11,6 +11,17 @@ namespace DiscussionBoard.Pages;
 [Authorize]
 public class MyProfileModel : PageModel
 {
+    public record AvatarOption(string Id, string DisplayName);
+
+    public static readonly IReadOnlyList<AvatarOption> AvatarOptions =
+    [
+        new("default", "Default"),
+        new("astronaut", "Astronaut"),
+        new("robot", "Robot"),
+        new("fox", "Fox"),
+        new("owl", "Owl")
+    ];
+
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IUserProfileService _profileService;
 
@@ -28,15 +39,17 @@ public class MyProfileModel : PageModel
     [TempData]
     public string? StatusMessage { get; set; }
 
+    public static bool IsValidAvatar(string? id)
+    {
+        return AvatarOptions.Any(x => x.Id == id);
+    }
+
     public async Task<IActionResult> OnGetAsync()
     {
-        ApplicationUser? user =
-            await _userManager.GetUserAsync(User);
+        ApplicationUser? user = await _userManager.GetUserAsync(User);
 
         if (user is null)
-        {
             return Challenge();
-        }
 
         Input.DisplayName = user.DisplayName;
         Input.AvatarId = user.AvatarId;
@@ -46,23 +59,17 @@ public class MyProfileModel : PageModel
 
     public async Task<IActionResult> OnPostAsync()
     {
-        ApplicationUser? user =
-            await _userManager.GetUserAsync(User);
+        ApplicationUser? user = await _userManager.GetUserAsync(User);
 
         if (user is null)
-        {
             return Challenge();
-        }
 
-        Input.DisplayName =
-            Input.DisplayName.Trim();
+        Input.DisplayName = Input.DisplayName.Trim();
 
         if (!ModelState.IsValid)
-        {
             return Page();
-        }
 
-        if (!AvatarCatalog.IsValid(Input.AvatarId))
+        if (!IsValidAvatar(Input.AvatarId))
         {
             ModelState.AddModelError(
                 "Input.AvatarId",
@@ -72,8 +79,7 @@ public class MyProfileModel : PageModel
         }
 
         bool available =
-            await _profileService
-            .IsDisplayNameAvailableAsync(
+            await _profileService.IsDisplayNameAvailableAsync(
                 Input.DisplayName,
                 user.Id);
 
@@ -104,8 +110,7 @@ public class MyProfileModel : PageModel
             return Page();
         }
 
-        StatusMessage =
-            "Profile updated successfully.";
+        StatusMessage = "Profile updated successfully.";
 
         return RedirectToPage();
     }

@@ -3,18 +3,12 @@ using DiscussionBoard.Models;
 
 namespace DiscussionBoard.Services
 {
-    /// <summary>
-    ///
-    /// </summary>
+
     public class JsonLogReader : ILogReader
     {
         private readonly string _logDirectory;
         private readonly ILogger<JsonLogReader> _logger;
 
-        /// <summary>
-        ///
-        /// </summary>
-        /// <param name="environment"></param>
         public JsonLogReader(IWebHostEnvironment environment, ILogger<JsonLogReader> logger)
         {
             _logDirectory = Path.Combine(environment.ContentRootPath, "Logs");

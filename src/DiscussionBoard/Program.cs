@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using DiscussionBoard.Authorization;
 using DiscussionBoard.Data;
 using DiscussionBoard.Models;
 using DiscussionBoard.Services;
@@ -10,13 +12,11 @@ namespace DiscussionBoard
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
-
             var builder = WebApplication.CreateBuilder(args);
 
-            // Get the location of the Logs folder for SeriLog
-            string logPath = Path.Combine(builder.Environment.ContentRootPath, "Logs",  "discussionboard-.json");
+            string logPath = Path.Combine(builder.Environment.ContentRootPath, "Logs", "discussionboard-.json");
 
             builder.Services.AddSerilog((services, configuration) => configuration
                 .WriteTo.Console()
@@ -43,9 +43,20 @@ namespace DiscussionBoard
 
             builder.Services.AddScoped<IUserProfileService, UserProfileService>();
 
+            builder.Services.AddScoped<IApplicationAuthorizationService, ApplicationAuthorizationService>();
+
+            builder.Services.AddScoped<IAuthorizationHandler, IsOwnerOrAdminHandler>();
+
             builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
                     options.SignIn.RequireConfirmedAccount = !builder.Environment.IsDevelopment())
+                .AddRoles<IdentityRole>()
                 .AddEntityFrameworkStores<ApplicationDbContext>();
+
+            builder.Services.AddAuthorization(options =>
+            {
+                options.AddPolicy(ApplicationAuthorizationPolicies.IsOwnerOrAdmin, policy =>
+                    policy.Requirements.Add(new IsOwnerOrAdminRequirement()));
+            });
 
             builder.Services.AddRazorPages(options =>
             {
@@ -57,11 +68,24 @@ namespace DiscussionBoard
             builder.Services.AddSingleton<ILogReader, JsonLogReader>();
 
             var app = builder.Build();
+
+            if (args.Contains("--bootstrap-admin", StringComparer.Ordinal))
+            {
+                if (!app.Environment.IsDevelopment())
+                {
+                    throw new InvalidOperationException("This bootstrap tool is Development-only.");
+                }
+                await AdminBootstrapper.BootstrapAsync(
+                    app.Services,
+                    app.Configuration["BootstrapAdmin:Email"]
+                );
+                return;
+            }
+
             if (app.Environment.IsDevelopment())
             {
-                DevelopmentSeedService.SeedAsync(app.Services).GetAwaiter().GetResult();
+                await DevelopmentSeedService.SeedAsync(app.Services);
             }
-            // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
                 app.UseMigrationsEndPoint();
@@ -69,8 +93,6 @@ namespace DiscussionBoard
             else
             {
                 app.UseExceptionHandler("/Error");
-                // The default HSTS value is 30 days.
-                // You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
 
@@ -86,7 +108,7 @@ namespace DiscussionBoard
             app.MapRazorPages()
                 .WithStaticAssets();
 
-            app.Run();
+            await app.RunAsync();
         }
     }
 }
