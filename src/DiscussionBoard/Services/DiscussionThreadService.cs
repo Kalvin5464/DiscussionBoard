@@ -46,6 +46,9 @@ public class DiscussionThreadService
         try
         {
             await _context.SaveChangesAsync();
+            _logger.LogInformation(
+                "Discussion thread {ThreadId} created in forum {ForumId} by user {UserId}",
+                thread.Id, thread.ForumId, thread.ApplicationUserId);
         }
         catch (DbUpdateException ex)
         {

@@ -17,50 +17,59 @@ namespace DiscussionBoard.Services
 
         public IEnumerable<LogEntry> Read()
         {
-            string[] logFiles;
-            List<LogEntry> logs = new List<LogEntry>();
+            var entries = new List<LogEntry>();
 
-            try
+            if (!Directory.Exists(_logDirectory))
             {
-                logFiles = Directory.GetFiles(_logDirectory, "*.json");
+                return entries;
             }
-            catch (IOException e)
-            {
-                _logger.LogError(e, "Could not read log files from {LogDirectory}", _logDirectory);
-                throw;
-            }
+
+            string[] logFiles = Directory.GetFiles(_logDirectory, "*.json");
 
             foreach (string logFile in logFiles)
             {
-                FileStream? stream = null;
-
+                string[] lines;
                 try
                 {
-                    stream = GetFileStream(logFile);
-                    if (stream == null)
-                    {
-                        continue;
-                    }
+                    lines = File.ReadAllLines(logFile);
                 }
-                catch (Exception e)
+                catch (IOException)
                 {
-                    _logger.LogError(e, "Could not read log file {LogFile}", logFile);
                     continue;
                 }
 
-                using StreamReader reader = new(stream);
+                foreach (string line in lines)
+                {
+                    if (string.IsNullOrWhiteSpace(line))
+                    {
+                        continue;
+                    }
 
-                try
-                {
-                    LoadLogs(reader, logFile, logs);
-                }
-                catch (IOException e)
-                {
-                    _logger.LogError(e, "Could not read log entry in file {LogFile}", logFile);
+                    LogEntry? entry;
+                    try
+                    {
+                        entry = JsonSerializer.Deserialize<LogEntry>(line);
+                    }
+                    catch (JsonException)
+                    {
+                        continue;
+                    }
+
+                    if (entry is null)
+                    {
+                        continue;
+                    }
+
+                    if (string.IsNullOrWhiteSpace(entry.Level))
+                    {
+                        entry.Level = "Information";
+                    }
+
+                    entries.Add(entry);
                 }
             }
 
-            return logs;
+            return entries;
         }
 
         private FileStream GetFileStream(string logFile)

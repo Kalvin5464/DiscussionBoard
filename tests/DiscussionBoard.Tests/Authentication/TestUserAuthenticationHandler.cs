@@ -11,7 +11,7 @@ public sealed class TestUserAuthenticationHandler : AuthenticationHandler<Authen
 {
     public const string Scheme = "IntegrationTestUser";
     public const string UserHeader = "X-Integration-Test-User-Id";
-
+    public const string RoleHeader = "X-Integration-Test-Role";
     public TestUserAuthenticationHandler(IOptionsMonitor<AuthenticationSchemeOptions> options,
         ILoggerFactory logger, UrlEncoder encoder) : base(options, logger, encoder) { }
 

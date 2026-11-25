@@ -18,13 +18,9 @@ namespace DiscussionBoard
 
             string logPath = Path.Combine(builder.Environment.ContentRootPath, "Logs", "discussionboard-.json");
 
+            builder.Configuration["Serilog:WriteTo:1:Args:configure:0:Args:path"] = logPath;
             builder.Services.AddSerilog((services, configuration) => configuration
-                .WriteTo.Console()
-                .WriteTo.File(
-                    new RenderedCompactJsonFormatter(),
-                    logPath,
-                    rollingInterval: RollingInterval.Day,
-                    shared: true)
+                .ReadFrom.Configuration(builder.Configuration)
             );
 
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
@@ -97,9 +93,17 @@ namespace DiscussionBoard
             }
 
             app.UseHttpsRedirection();
+            app.Use(async (context, next) =>
+            {
+                context.Response.Headers["Content-Security-Policy"] =
+                    "frame-ancestors 'none';";
 
-            app.UseRouting();
+                context.Response.Headers["X-Frame-Options"] = "DENY";
 
+                context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+
+                await next();
+            });
             app.UseAuthentication();
             app.UseAuthorization();
 
@@ -107,6 +111,7 @@ namespace DiscussionBoard
 
             app.MapRazorPages()
                 .WithStaticAssets();
+
 
             await app.RunAsync();
         }
