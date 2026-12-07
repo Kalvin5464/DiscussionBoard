@@ -1,12 +1,14 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using DiscussionBoard.Models;
 using DiscussionBoard.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace DiscussionBoard.Areas.Identity.Pages.Account;
 
+[AllowAnonymous]
 public class RegisterModel : PageModel
 {
     private readonly UserManager<ApplicationUser> _userManager;
@@ -56,17 +58,32 @@ public class RegisterModel : PageModel
         ReturnUrl = returnUrl;
     }
 
-    public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
+    public async Task<IActionResult> OnPostAsync(
+        string? returnUrl = null)
     {
         ReturnUrl = returnUrl;
 
-        Input.DisplayName = Input.DisplayName.Trim();
+        Input.DisplayName =
+            Input.DisplayName?.Trim() ?? string.Empty;
+
+        if (Input.DisplayName.Length < 2 ||
+            Input.DisplayName.Length > 60)
+        {
+            ModelState.AddModelError(
+                "Input.DisplayName",
+                "Display name must contain 2 to 60 characters.");
+        }
 
         if (!AvatarCatalog.IsValid(Input.AvatarId))
         {
             ModelState.AddModelError(
                 "Input.AvatarId",
                 "Invalid avatar selected.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return Page();
         }
 
         bool available =
@@ -78,10 +95,7 @@ public class RegisterModel : PageModel
             ModelState.AddModelError(
                 "Input.DisplayName",
                 "Display name already exists.");
-        }
 
-        if (!ModelState.IsValid)
-        {
             return Page();
         }
 
@@ -98,22 +112,33 @@ public class RegisterModel : PageModel
                 user,
                 Input.Password);
 
-        if (result.Succeeded)
+        if (!result.Succeeded)
+        {
+            foreach (IdentityError error in result.Errors)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    error.Description);
+            }
+
+            return Page();
+        }
+
+        if (!_userManager.Options.SignIn.RequireConfirmedAccount)
         {
             await _signInManager.SignInAsync(
                 user,
-                false);
-
-            return LocalRedirect(returnUrl ?? "~/");
+                isPersistent: false);
         }
-
-        foreach (IdentityError error in result.Errors)
+        else
         {
-            ModelState.AddModelError(
-                string.Empty,
-                error.Description);
+            return RedirectToPage("/Account/Login",
+                new { area = "Identity", returnUrl });
         }
 
-        return Page();
+        return LocalRedirect(
+            Url.IsLocalUrl(returnUrl)
+                ? returnUrl!
+                : Url.Content("~/"));
     }
 }

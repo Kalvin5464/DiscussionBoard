@@ -1,27 +1,40 @@
 ﻿@page
 @using DiscussionBoard.Services
 @model DiscussionBoard.Pages.MyProfileModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "My Profile";
+}
 
 <h1>My Profile</h1>
 
 @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
 {
-    <div class="alert alert-success">
+    <div class="alert alert-success" role="alert">
         @Model.StatusMessage
     </div>
 }
 
-<form method="post">
+<form method="post"
+      asp-antiforgery="true">
+
+    <div asp-validation-summary="ModelOnly"
+         class="text-danger"></div>
 
     <div class="mb-3">
-        <label asp-for="Input.DisplayName"></label>
-        <input asp-for="Input.DisplayName" class="form-control" />
+        <label asp-for="Input.DisplayName"
+               class="form-label"></label>
+
+        <input asp-for="Input.DisplayName"
+               class="form-control" />
+
         <span asp-validation-for="Input.DisplayName"
               class="text-danger"></span>
     </div>
 
-    <div class="mb-3">
-        <label asp-for="Input.AvatarId"></label>
+    <fieldset class="mb-3">
+        <legend class="form-label">Avatar</legend>
 
         @foreach (var avatar in AvatarCatalog.Options)
         {
@@ -29,25 +42,27 @@
 
                 <input asp-for="Input.AvatarId"
                        type="radio"
+                       id="profile-avatar-@avatar.Id"
                        value="@avatar.Id"
                        class="form-check-input" />
 
-                <label class="form-check-label">
+                <label for="profile-avatar-@avatar.Id"
+                       class="form-check-label">
 
                     <img src="@AvatarCatalog.ImagePath(avatar.Id)"
                          alt="@avatar.DisplayName"
-                         style="width:25px;height:25px;" />
+                         class="rounded-circle"
+                         style="width:25px;height:25px;object-fit:cover;" />
 
                     @avatar.DisplayName
 
                 </label>
-
             </div>
         }
 
         <span asp-validation-for="Input.AvatarId"
               class="text-danger"></span>
-    </div>
+    </fieldset>
 
     <button type="submit"
             class="btn btn-primary">
@@ -55,3 +70,7 @@
     </button>
 
 </form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

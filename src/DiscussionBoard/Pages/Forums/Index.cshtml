@@ -1,11 +1,20 @@
 @page "/Forums"
-@model ForumsModel
+@using DiscussionBoard.Authorization
+@model DiscussionBoard.Pages.ForumsModel
 
 @{
     ViewData["Title"] = "Forums";
 }
 
 <h1>Forums</h1>
+
+@if (User.IsInRole(ApplicationRoles.Admin))
+{
+    <a asp-page="/Forums/Create"
+       class="btn btn-primary mb-3">
+        Create Forum
+    </a>
+}
 
 <p>Forum count: @Model.Items.Count</p>
 

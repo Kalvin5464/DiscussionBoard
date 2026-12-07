@@ -1,118 +1,108 @@
 ﻿using System.Text.Json;
 using DiscussionBoard.Models;
 
-namespace DiscussionBoard.Services
+namespace DiscussionBoard.Services;
+
+public class JsonLogReader : ILogReader
 {
+    private readonly string _logDirectory;
+    private readonly ILogger<JsonLogReader> _logger;
 
-    public class JsonLogReader : ILogReader
+    public JsonLogReader(
+        IWebHostEnvironment environment,
+        ILogger<JsonLogReader> logger)
     {
-        private readonly string _logDirectory;
-        private readonly ILogger<JsonLogReader> _logger;
+        _logDirectory = Path.Combine(
+            environment.ContentRootPath,
+            "Logs");
 
-        public JsonLogReader(IWebHostEnvironment environment, ILogger<JsonLogReader> logger)
+        _logger = logger;
+    }
+
+    public IEnumerable<LogEntry> Read()
+    {
+        var entries = new List<LogEntry>();
+
+        if (!Directory.Exists(_logDirectory))
         {
-            _logDirectory = Path.Combine(environment.ContentRootPath, "Logs");
-            _logger = logger;
+            return entries;
         }
 
-        public IEnumerable<LogEntry> Read()
-        {
-            var entries = new List<LogEntry>();
+        string[] logFiles = Directory.GetFiles(
+            _logDirectory,
+            "*.json");
 
-            if (!Directory.Exists(_logDirectory))
+        foreach (string logFile in logFiles)
+        {
+            try
             {
-                return entries;
+                using var stream = GetFileStream(logFile);
+                using var reader = new StreamReader(stream);
+
+                LoadLogs(
+                    reader,
+                    logFile,
+                    entries);
+            }
+            catch (IOException ex)
+            {
+                _logger.LogWarning(
+                    ex,
+                    "Could not read log file {LogFile}",
+                    logFile);
+            }
+        }
+
+        return entries;
+    }
+
+    private FileStream GetFileStream(string logFile)
+    {
+        return new FileStream(
+            logFile,
+            FileMode.Open,
+            FileAccess.Read,
+            FileShare.ReadWrite | FileShare.Delete);
+    }
+
+    private void LoadLogs(
+        StreamReader reader,
+        string logFile,
+        List<LogEntry> logs)
+    {
+        while (reader.ReadLine() is { } line)
+        {
+            if (string.IsNullOrWhiteSpace(line))
+            {
+                continue;
             }
 
-            string[] logFiles = Directory.GetFiles(_logDirectory, "*.json");
-
-            foreach (string logFile in logFiles)
+            try
             {
-                string[] lines;
-                try
-                {
-                    lines = File.ReadAllLines(logFile);
-                }
-                catch (IOException)
+                LogEntry? entry =
+                    JsonSerializer.Deserialize<LogEntry>(line);
+
+                if (entry is null)
                 {
                     continue;
                 }
 
-                foreach (string line in lines)
+                if (string.IsNullOrWhiteSpace(entry.Level))
                 {
-                    if (string.IsNullOrWhiteSpace(line))
-                    {
-                        continue;
-                    }
-
-                    LogEntry? entry;
-                    try
-                    {
-                        entry = JsonSerializer.Deserialize<LogEntry>(line);
-                    }
-                    catch (JsonException)
-                    {
-                        continue;
-                    }
-
-                    if (entry is null)
-                    {
-                        continue;
-                    }
-
-                    if (string.IsNullOrWhiteSpace(entry.Level))
-                    {
-                        entry.Level = "Information";
-                    }
-
-                    entries.Add(entry);
+                    entry.Level = "Information";
                 }
+
+                logs.Add(entry);
             }
-
-            return entries;
-        }
-
-        private FileStream GetFileStream(string logFile)
-        {
-            FileStream stream;
-
-            try
+            catch (Exception e) when (
+                e is ArgumentNullException
+                or JsonException
+                or NotSupportedException)
             {
-                stream = new(
-                    logFile,
-                    FileMode.Open,
-                    FileAccess.Read,
-                    FileShare.ReadWrite | FileShare.Delete);
-            }
-            catch (IOException e)
-            {
-                _logger.LogError(e, "Could not read log file {LogFile}", logFile);
-                throw;
-            }
-
-            return stream;
-        }
-
-        private void LoadLogs(StreamReader reader, string logFile, List<LogEntry> logs)
-        {
-            while (reader.ReadLine() is { } line)
-            {
-                try
-                {
-                    LogEntry? entry = JsonSerializer.Deserialize<LogEntry>(line);
-                    if (entry != null)
-                    {
-                        logs.Add(entry);
-                    }
-                }
-                catch (Exception e) when (e is ArgumentNullException or JsonException or NotSupportedException)
-                {
-                    _logger.LogWarning(
-                        e,
-                        "Could not read log entry {line} in file {LogFile}",
-                        line,
-                        logFile);
-                }
+                _logger.LogWarning(
+                    e,
+                    "Could not read a log entry in file {LogFile}",
+                    logFile);
             }
         }
     }

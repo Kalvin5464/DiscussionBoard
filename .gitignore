@@ -36,3 +36,12 @@ Thumbs.db
 **/coverage.cobertura.xml
 **/*.coverage
 **/*.coveragexml
+
+.env
+**/.env
+*.db
+*.db-shm
+*.db-wal
+**/Logs/
+
+test-results.txt

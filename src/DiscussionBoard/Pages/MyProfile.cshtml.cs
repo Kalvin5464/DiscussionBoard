@@ -11,7 +11,9 @@ namespace DiscussionBoard.Pages;
 [Authorize]
 public class MyProfileModel : PageModel
 {
-    public record AvatarOption(string Id, string DisplayName);
+    public record AvatarOption(
+        string Id,
+        string DisplayName);
 
     public static readonly IReadOnlyList<AvatarOption> AvatarOptions =
     [
@@ -41,15 +43,18 @@ public class MyProfileModel : PageModel
 
     public static bool IsValidAvatar(string? id)
     {
-        return AvatarOptions.Any(x => x.Id == id);
+        return AvatarCatalog.IsValid(id);
     }
 
     public async Task<IActionResult> OnGetAsync()
     {
-        ApplicationUser? user = await _userManager.GetUserAsync(User);
+        ApplicationUser? user =
+            await _userManager.GetUserAsync(User);
 
         if (user is null)
+        {
             return Challenge();
+        }
 
         Input.DisplayName = user.DisplayName;
         Input.AvatarId = user.AvatarId;
@@ -59,22 +64,34 @@ public class MyProfileModel : PageModel
 
     public async Task<IActionResult> OnPostAsync()
     {
-        ApplicationUser? user = await _userManager.GetUserAsync(User);
+        ApplicationUser? user =
+            await _userManager.GetUserAsync(User);
 
         if (user is null)
+        {
             return Challenge();
+        }
 
-        Input.DisplayName = Input.DisplayName.Trim();
+        Input.DisplayName =
+            Input.DisplayName?.Trim() ?? string.Empty;
 
-        if (!ModelState.IsValid)
-            return Page();
+        if (Input.DisplayName.Length < 2 ||
+            Input.DisplayName.Length > 60)
+        {
+            ModelState.AddModelError(
+                "Input.DisplayName",
+                "Display name must contain 2 to 60 characters.");
+        }
 
-        if (!IsValidAvatar(Input.AvatarId))
+        if (!AvatarCatalog.IsValid(Input.AvatarId))
         {
             ModelState.AddModelError(
                 "Input.AvatarId",
-                "Invalid avatar.");
+                "Invalid avatar selected.");
+        }
 
+        if (!ModelState.IsValid)
+        {
             return Page();
         }
 

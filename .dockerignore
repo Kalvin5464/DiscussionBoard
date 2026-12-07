@@ -1,0 +1,12 @@
+.git
+.env
+**/.env
+**/bin
+**/obj
+**/Data/*.db*
+**/*.db
+**/*.db-shm
+**/*.db-wal
+**/Logs
+**/.idea
+**/TestResults

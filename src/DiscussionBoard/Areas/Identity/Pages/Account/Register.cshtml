@@ -1,23 +1,32 @@
 ﻿@page
 @model DiscussionBoard.Areas.Identity.Pages.Account.RegisterModel
 @using DiscussionBoard.Services
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 
 @{
     ViewData["Title"] = "Register";
+    Layout = "/Pages/Shared/_Layout.cshtml";
 }
 
 <h1>@ViewData["Title"]</h1>
 
 <form id="registerForm"
+      method="post"
+      asp-area="Identity"
+      asp-page="/Account/Register"
       asp-route-returnUrl="@Model.ReturnUrl"
-      method="post">
+      asp-antiforgery="true">
 
     <div asp-validation-summary="ModelOnly"
          class="text-danger"></div>
 
     <div class="form-floating mb-3">
-        <input asp-for="Input.Email" class="form-control" />
+        <input asp-for="Input.Email"
+               class="form-control"
+               autocomplete="username" />
+
         <label asp-for="Input.Email"></label>
+
         <span asp-validation-for="Input.Email"
               class="text-danger"></span>
     </div>
@@ -25,14 +34,15 @@
     <div class="form-floating mb-3">
         <input asp-for="Input.DisplayName"
                class="form-control" />
+
         <label asp-for="Input.DisplayName"></label>
+
         <span asp-validation-for="Input.DisplayName"
               class="text-danger"></span>
     </div>
 
-    <div class="mb-3">
-        <label asp-for="Input.AvatarId"
-               class="form-label">Avatar</label>
+    <fieldset class="mb-3">
+        <legend class="form-label">Avatar</legend>
 
         @foreach (var avatar in AvatarCatalog.Options)
         {
@@ -40,39 +50,46 @@
 
                 <input asp-for="Input.AvatarId"
                        type="radio"
+                       id="register-avatar-@avatar.Id"
                        value="@avatar.Id"
                        class="form-check-input" />
 
-                <label class="form-check-label">
+                <label for="register-avatar-@avatar.Id"
+                       class="form-check-label">
 
                     <img src="@AvatarCatalog.ImagePath(avatar.Id)"
                          alt="@avatar.DisplayName"
-                         class="rounded-circle img-fluid"
+                         class="rounded-circle"
                          style="width:25px;height:25px;object-fit:cover;" />
 
                     @avatar.DisplayName
 
                 </label>
-
             </div>
         }
 
         <span asp-validation-for="Input.AvatarId"
               class="text-danger"></span>
-    </div>
+    </fieldset>
 
     <div class="form-floating mb-3">
         <input asp-for="Input.Password"
-               class="form-control" />
+               class="form-control"
+               autocomplete="new-password" />
+
         <label asp-for="Input.Password"></label>
+
         <span asp-validation-for="Input.Password"
               class="text-danger"></span>
     </div>
 
     <div class="form-floating mb-3">
         <input asp-for="Input.ConfirmPassword"
-               class="form-control" />
+               class="form-control"
+               autocomplete="new-password" />
+
         <label asp-for="Input.ConfirmPassword"></label>
+
         <span asp-validation-for="Input.ConfirmPassword"
               class="text-danger"></span>
     </div>
@@ -86,5 +103,5 @@
 </form>
 
 @section Scripts {
-    <partial name="_ValidationScriptsPartial" />
+    <partial name="/Pages/Shared/_ValidationScriptsPartial.cshtml" />
 }
