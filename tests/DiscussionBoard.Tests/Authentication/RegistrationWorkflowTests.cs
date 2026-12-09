@@ -92,8 +92,7 @@ namespace DiscussionBoard.Tests.Authentication
             Assert.False(string.IsNullOrWhiteSpace(token),
                 "Registration must retain its antiforgery token.");
 
-            // Resolve the names from actual HTML so nested Input.Profile and
-            // flattened Input fields are both supported.
+
             string displayField = FindFieldName(form, "DisplayName");
             string avatarField = FindFieldName(form, "AvatarId");
             string emailField = FindFieldName(form, "Email");

@@ -1,0 +1,67 @@
+﻿@page
+@model DiscussionBoard.Pages.RecycleBinModel
+@using DiscussionBoard.Models
+
+@{
+    ViewData["Title"] = "Recycle Bin";
+}
+
+<h1>Recycle Bin</h1>
+
+<p class="text-muted">
+    View and restore deleted discussions and posts.
+</p>
+
+@if (Model.DeletedItems.Count == 0)
+{
+    <div class="alert alert-info">
+        Your recycle bin is empty.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <caption>Deleted discussions and posts</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Title</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Deleted At</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.DeletedItems)
+                {
+                    <tr>
+                        <td>@item.Title</td>
+                        <td>
+                            @(item is Post ? "Post" : "Discussion")
+                        </td>
+                        <td>
+                            @(item.DeletedAt?.ToString("g") ?? "Unknown")
+                        </td>
+                        <td>
+                            <form method="post"
+                                  asp-page-handler="Restore">
+                                <input type="hidden"
+                                       name="id"
+                                       value="@item.Id" />
+                                <input type="hidden"
+                                       name="isPost"
+                                       value="@(item is Post ? "true" : "false")" />
+
+                                <button type="submit"
+                                        class="btn btn-success btn-sm"
+                                        aria-label="Restore @item.Title">
+                                    Restore
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

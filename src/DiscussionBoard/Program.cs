@@ -13,6 +13,7 @@ using Serilog.Formatting.Compact;
 
 namespace DiscussionBoard
 {
+
     public class Program
     {
         public static async Task Main(string[] args)
@@ -47,6 +48,10 @@ namespace DiscussionBoard
             builder.Services.AddScoped<PostService>();
 
             builder.Services.AddScoped<ForumService>();
+
+            builder.Services.AddScoped<RecycleBinService>();
+
+            builder.Services.AddScoped<StatisticsService>();
 
             builder.Services.AddScoped<
                 IUserProfileService,
@@ -100,8 +105,7 @@ namespace DiscussionBoard
             });
 
             var app = builder.Build();
-
-            if (args.Contains("--bootstrap-admin", StringComparer.Ordinal))
+        if (args.Contains("--bootstrap-admin", StringComparer.Ordinal))
             {
                 if (!app.Environment.IsDevelopment())
                 {
@@ -208,8 +212,7 @@ namespace DiscussionBoard
                                 var created = await users.CreateAsync(
                                     admin,
                                     password);
-
-                                if (!created.Succeeded)
+                                    if (!created.Succeeded)
                                 {
                                     var errors = string.Join("; ",
                                         created.Errors.Select(
@@ -282,13 +285,37 @@ namespace DiscussionBoard
             app.Use(async (context, next) =>
             {
                 context.Response.Headers["Content-Security-Policy"] =
-                    "frame-ancestors 'none';";
+                    "frame-ancestors 'none'; " +
+                    "base-uri 'self'; " +
+                    "form-action 'self'; " +
+                    "object-src 'none';";
 
                 context.Response.Headers["X-Frame-Options"] =
                     "DENY";
 
                 context.Response.Headers["X-Content-Type-Options"] =
                     "nosniff";
+
+                context.Response.Headers["Permissions-Policy"] =
+                    "camera=(), microphone=(), geolocation=()";
+
+                context.Response.Headers["Cross-Origin-Resource-Policy"] =
+                    "same-origin";
+
+                context.Response.Headers["Cross-Origin-Embedder-Policy"] =
+                    "require-corp";
+
+                context.Response.Headers["Content-Security-Policy-Report-Only"] =
+                    "default-src 'self'; " +
+                    "script-src 'self'; " +
+                    "style-src 'self'; " +
+                    "img-src 'self' data:; " +
+                    "font-src 'self'; " +
+                    "connect-src 'self'; " +
+                    "object-src 'none'; " +
+                    "base-uri 'self'; " +
+                    "form-action 'self'; " +
+                    "frame-ancestors 'none';";
 
                 await next();
             });

@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DiscussionBoard.Services;
 
-/// <summary>Instructor-provided development-only seed data; never run in the test host.</summary>
 public static class DevelopmentSeedService
 {
     public static async Task SeedAsync(IServiceProvider services)

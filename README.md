@@ -8,12 +8,12 @@ You will fork this repository into your own GitHub account and use your fork thr
 
 ## Current Project Status
 
-| Lesson                               | Status                                                                                                                                 |
-|--------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
-| Starter Project                      | ![Starter Project Tests](../../actions/workflows/starter-tests.yml/badge.svg)                                                          |
-| Database Integration and Initial UI  | ![Database and UI Tests](../../actions/workflows/database-ui.yml/badge.svg)                                                            |
-| Authentication                       | [![Authentication Tests](../../actions/workflows/authentication.yml/badge.svg)](../../actions/workflows/assignment-authentication.yml) |
-| Authorization                        | ![Authorization Tests](../../actions/workflows/authorization.yml/badge.svg)                                                            |
+| Lesson | Status |
+| --- | --- |
+| Starter Project | Starter Project Tests |
+| Database Integration and Initial UI | Database and UI Tests |
+| Authentication | [Authentication Tests](../../actions/workflows/assignment-authentication.yml) |
+| Authorization | Authorization Tests |
 
 Each badge shows the current status of the automated tests for that stage of the project. A new lesson's badge should initially be failing; it should become green as you complete that lesson's requirements.
 
@@ -43,35 +43,38 @@ On the GitHub page for **your fork**, select **Code → SSH** and copy the SSH r
 In a command-line terminal such as Git Bash, change to the directory where you keep your class projects with the cd command:
 
 In Git Bash:
-```bash
+
+```
 cd ~/RiderProjects/
 ```
 
 In Windows Terminal:
-```bash
+
+```
 cd $env:USERPROFILE\RiderProjects
 ```
 
 In cmd.exe:
-```bash
+
+```
 cd %USERPROFILE%\RiderProjects
 ```
 
 Then run:
 
-```bash
+```
 git clone <your-repository-address>
 ```
 
 For example:
 
-```bash
+```
 git clone git@github.com:yourusername/DiscussionBoard.git
 ```
 
 Then enter the repository directory:
 
-```bash
+```
 cd <repository directory>
 ```
 
@@ -79,13 +82,13 @@ cd <repository directory>
 
 Run:
 
-```bash
+```
 git status
 ```
 
 You should see a message similar to:
 
-```text
+```
 On branch main
 Your branch is up to date with 'origin/main'.
 
@@ -94,13 +97,13 @@ nothing to commit, working tree clean
 
 Next, check which GitHub repository your local project is connected to:
 
-```bash
+```
 git remote -v
 ```
 
 The `origin` addresses should point to your GitHub fork. For example:
 
-```text
+```
 origin  git@github.com:yourusername/DiscussionBoard.git (fetch)
 origin  git@github.com:yourusername/DiscussionBoard.git (push)
 ```
@@ -111,13 +114,13 @@ Your fork is called `origin` locally and points to your repository on GitHub. Yo
 
 You only need to do this once:
 
-```bash
+```
 git remote add upstream git@github.com:WVUP/DiscussionBoard.git
 ```
 
 Verify the configuration:
 
-```bash
+```
 git remote -v
 ```
 
@@ -137,13 +140,13 @@ From Rider, use **Build → Build Solution**.
 
 You can also build from a terminal in the repository root:
 
-```bash
+```
 dotnet build
 ```
 
 Then run the automated tests:
 
-```bash
+```
 dotnet test
 ```
 
@@ -171,7 +174,7 @@ The updater receives instructor materials from `upstream` while leaving your nor
 
 Before installing a lesson update, make sure your current work is committed in git:
 
-```bash
+```
 git status
 ```
 
@@ -179,7 +182,7 @@ Your working tree should be clean.
 
 Then run:
 
-```bash
+```
 dotnet run --project tools/CourseUpdater
 ```
 
@@ -192,7 +195,7 @@ The updater will:
 
 After the update is installed, run:
 
-```bash
+```
 dotnet clean
 dotnet restore
 dotnet build
@@ -203,7 +206,7 @@ A newly released lesson may contain tests that fail at first. **This is expected
 
 Push the installed lesson update to your GitHub fork:
 
-```bash
+```
 git push
 ```
 
@@ -211,13 +214,13 @@ git push
 
 To see which lesson updates have already been installed:
 
-```bash
+```
 dotnet run --project tools/CourseUpdater -- --list
 ```
 
 If the updater cannot install a lesson automatically, it will return the repository to its previous state. Run:
 
-```bash
+```
 git status
 ```
 
@@ -229,13 +232,13 @@ Before creating your submission, make sure the project is in a working state.
 
 Run:
 
-```bash
+```
 dotnet build
 ```
 
 Then:
 
-```bash
+```
 dotnet test
 ```
 
@@ -245,13 +248,13 @@ Run the application and verify its behavior in your browser.
 
 Next, check Git:
 
-```bash
+```
 git status
 ```
 
 You should see:
 
-```text
+```
 nothing to commit, working tree clean
 ```
 
@@ -259,7 +262,7 @@ If you have changes that should be part of your assignment, commit them before c
 
 Finally:
 
-```bash
+```
 git push
 ```
 
@@ -273,13 +276,13 @@ Your Blackboard submission should contain the **committed version** of your Git 
 
 From the root directory of the repository, run:
 
-```bash
+```
 git archive HEAD -o <yourname>-DiscussionBoard.zip
 ```
 
 For example:
 
-```bash
+```
 git archive HEAD -o JaneSmith-DiscussionBoard.zip
 ```
 
@@ -291,7 +294,7 @@ Because the archive is created by Git, files that are not tracked by the reposit
 
 After creating the archive, open the ZIP file and verify that it contains:
 
-```text
+```
 src/
 tests/
 tools/
@@ -322,7 +325,7 @@ Submit the resulting ZIP file to Blackboard along with the URL of your project's
 
 ## The Workflow to Remember
 
-```text
+```
 START WORK
     ↓
 git status
@@ -345,3 +348,39 @@ CHECK GITHUB
 ```
 
 **Pull when you begin. Commit while you work. Push before you leave.**
+
+## Final Project Features
+
+### Soft-delete and Recycle Bin
+
+Discussions and posts can be deleted without permanently removing them from the database. Deleted content can be restored by its owner or an administrator. Deletion timestamps and user IDs are recorded. Replies belonging to deleted parent posts or discussions are hidden.
+
+### Application Statistics
+
+The home page displays the number of registered users, forums, discussions and posts. Statistics are calculated using database aggregation and exclude deleted or hidden content.
+
+### Database Migration
+
+The AddSoftDeleteMetadata migration adds the deletion information to the existing database. Migrations are automatically applied when the application starts.
+
+### Testing
+
+Run the automated tests using:
+
+`dotnet test`
+
+### Deployment
+
+Start the application using:
+
+`docker compose up -d --build`
+
+Access the application at [http://127.0.0.1](http://127.0.0.1).
+
+Administrator configuration is stored in the local .env file and must not be committed. Existing SQLite and logging volumes are retained.
+
+### Security
+
+Betterleaks and OWASP ZAP were used to assess the application before and after development. Security headers were improved, Nginx version disclosure was disabled, and sensitive files were excluded from Git and the Docker build context.
+
+No additional NuGet dependencies were required for the selected features.

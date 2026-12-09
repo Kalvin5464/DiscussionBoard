@@ -1,11 +1,19 @@
-using Microsoft.AspNetCore.Mvc;
+using DiscussionBoard.Services;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace DiscussionBoard.Pages;
 
-public class IndexModel : PageModel
+/// <summary>Displays community statistics.</summary>
+public class IndexModel(StatisticsService statisticsService) : PageModel
 {
-    public void OnGet()
+    public int Users { get; set; }
+    public int Forums { get; set; }
+    public int Discussions { get; set; }
+    public int Posts { get; set; }
+
+    public async Task OnGetAsync()
     {
+        (Users, Forums, Discussions, Posts) =
+            await statisticsService.GetAsync();
     }
 }

@@ -13,6 +13,9 @@ public abstract class DiscussionBase : EntityBase
     public string Content { get; set; } = string.Empty;
 
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset? DeletedAt { get; set; }
+
+    public string? DeletedByUserId { get; set; }
 
     [Required]
     public string ApplicationUserId { get; set; } = string.Empty;

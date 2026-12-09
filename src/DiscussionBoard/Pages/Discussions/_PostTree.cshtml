@@ -56,6 +56,25 @@
            class="btn btn-sm btn-outline-secondary">
             Edit
         </a>
+
+        <form method="post"
+              asp-page="/RecycleBin"
+              asp-page-handler="Delete"
+              class="d-inline">
+
+            <input type="hidden"
+                   name="id"
+                   value="@post.Id" />
+
+            <input type="hidden"
+                   name="isPost"
+                   value="true" />
+
+            <button type="submit"
+                    class="btn btn-sm btn-outline-danger">
+                Delete
+            </button>
+        </form>
     }
 
     @if (User.Identity?.IsAuthenticated == true)

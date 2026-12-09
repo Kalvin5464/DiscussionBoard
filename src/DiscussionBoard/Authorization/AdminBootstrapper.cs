@@ -3,10 +3,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace DiscussionBoard.Authorization
 {
-    /// <summary>
-    /// Explicit, one-time administrator bootstrap. Invoke only via a trusted
-    /// maintenance command, never automatically on every web-app startup.
-    /// </summary>
+
     public static class AdminBootstrapper
     {
         public static async Task BootstrapAsync(IServiceProvider services, string? email)

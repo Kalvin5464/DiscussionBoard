@@ -8,12 +8,14 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace DiscussionBoard.Pages.Discussions;
 
+/// <summary>Manages discussions and replies.</summary>
 public class DetailsModel : PageModel
 {
     private readonly DiscussionThreadService _threadService;
     private readonly PostService _postService;
     private readonly IApplicationAuthorizationService _authorizationService;
 
+    /// <summary>Initializes the discussion page.</summary>
     public DetailsModel(
         DiscussionThreadService threadService,
         PostService postService,
@@ -31,21 +33,27 @@ public class DetailsModel : PageModel
     public List<PostTreeBuilder.Node> PostTree { get; set; } = new();
     public bool CanEditThread { get; set; }
 
+    /// <summary>Loads the discussion and visible posts.</summary>
     public async Task<IActionResult> OnGetAsync(int threadId)
     {
         Thread = await _threadService.GetAsync(threadId);
+
         if (Thread is null)
         {
             return NotFound();
         }
 
-        CanEditThread = await _authorizationService.CanEditAsync(User, Thread);
+        CanEditThread = await _authorizationService
+            .CanEditAsync(User, Thread);
 
-        List<Post> posts = await _postService.GetForThreadAsync(threadId);
+        var posts = await _postService.GetForThreadAsync(threadId);
+
         PostTree = PostTreeBuilder.Build(posts);
+
         return Page();
     }
 
+    /// <summary>Creates a reply to a discussion.</summary>
     public async Task<IActionResult> OnPostReplyAsync(int threadId)
     {
         if (User.Identity?.IsAuthenticated != true)
@@ -59,12 +67,32 @@ public class DetailsModel : PageModel
         }
 
         string? userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
         if (userId is null)
         {
             return Challenge();
         }
 
-        var post = new Post
+        Thread = await _threadService.GetAsync(threadId);
+
+        if (Thread is null)
+        {
+            return NotFound();
+        }
+
+        if (Input.ParentPostId.HasValue)
+        {
+            var parent = await _postService.GetAsync(
+                Input.ParentPostId.Value);
+
+            if (parent is null ||
+                parent.DiscussionThreadId != threadId)
+            {
+                return BadRequest("Parent post is unavailable.");
+            }
+        }
+
+        var post = new DiscussionBoard.Models.Post
         {
             DiscussionThreadId = threadId,
             ParentPostId = Input.ParentPostId,
@@ -74,11 +102,19 @@ public class DetailsModel : PageModel
             CreatedAt = DateTimeOffset.UtcNow
         };
 
-        await _postService.AddAsync(post);
+        try
+        {
+            await _postService.AddAsync(post);
+        }
+        catch (InvalidOperationException)
+        {
+            return BadRequest("The discussion or parent post is unavailable.");
+        }
 
         return RedirectToPage(new { threadId });
     }
 
+    /// <summary>Stores reply input.</summary>
     public class InputModel
     {
         public int? ParentPostId { get; set; }

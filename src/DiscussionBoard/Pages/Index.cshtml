@@ -1,10 +1,58 @@
 ﻿@page
 @model DiscussionBoard.Pages.IndexModel
+
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="text-center mb-4">
+    <h1 class="display-4">Welcome to DiscussionBoard</h1>
+
+    <p>Join discussions and connect with other users.</p>
+
+    <a asp-page="/Forums/Index" class="btn btn-primary">
+        Browse Forums
+    </a>
+</div>
+
+<h2>Community Statistics</h2>
+
+<div class="row g-3 text-center">
+
+    <div class="col-6 col-md-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h3 class="h6">Registered Users</h3>
+                <p class="display-6">@Model.Users</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h3 class="h6">Forums</h3>
+                <p class="display-6">@Model.Forums</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h3 class="h6">Discussions</h3>
+                <p class="display-6">@Model.Discussions</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h3 class="h6">Posts</h3>
+                <p class="display-6">@Model.Posts</p>
+            </div>
+        </div>
+    </div>
+
 </div>

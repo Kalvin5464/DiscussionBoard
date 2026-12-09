@@ -5,10 +5,10 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace DiscussionBoard.Migrations
 {
-    /// <inheritdoc />
+
     public partial class InitialDiscussionBoardEntities : Migration
     {
-        /// <inheritdoc />
+
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
@@ -301,7 +301,6 @@ namespace DiscussionBoard.Migrations
                 column: "ParentPostId");
         }
 
-        /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(

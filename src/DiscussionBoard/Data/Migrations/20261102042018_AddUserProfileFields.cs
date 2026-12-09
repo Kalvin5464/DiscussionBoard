@@ -4,10 +4,10 @@
 
 namespace DiscussionBoard.Data.Migrations
 {
-    /// <inheritdoc />
+
     public partial class AddUserProfileFields : Migration
     {
-        /// <inheritdoc />
+
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AddColumn<string>(
@@ -25,7 +25,6 @@ namespace DiscussionBoard.Data.Migrations
                 defaultValue: "");
         }
 
-        /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropColumn(
